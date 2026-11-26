@@ -1,5 +1,7 @@
 # AUR packaging
 
+These historical recipes and checksums package upstream T3 Code AppImages. To run Local Agent Workbench, follow the [source build instructions](../../README.md#run-from-source).
+
 This directory maintains the [`t3code-bin`](https://aur.archlinux.org/packages/t3code-bin) and
 [`t3code-nightly-bin`](https://aur.archlinux.org/packages/t3code-nightly-bin) packages. Both
 repackage the official x86_64 and ARM64 AppImages from GitHub Releases.

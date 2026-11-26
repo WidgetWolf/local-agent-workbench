@@ -28,7 +28,7 @@ import * as ProcessRunner from "../processRunner.ts";
 import { windowsPowerShellPath } from "@t3tools/shared/windowsSystem";
 import { isExactServiceVersion, parseServiceState, SERVICE_STATE_FILE } from "./serviceProtocol.ts";
 
-const PINNED_RUNTIME_DIR = "runtime";
+const PINNED_RUNTIME_DIR = "runtime/local-agent-workbench";
 const PINNED_RUNTIME_INSTALL_TIMEOUT = Duration.minutes(10);
 const PINNED_RUNTIME_DOWNLOAD_STALL_TIMEOUT = Duration.minutes(1);
 const PINNED_RUNTIME_ARCHIVE_FILE = "t3-runtime-archive";
@@ -620,7 +620,7 @@ export const readPosixLauncherTarget = Effect.fn("cloud.pinned_runtime.read_posi
 
 /**
  * The `t3` this executable was started through on macOS or Linux: a legacy symlink into this
- * home's runtime/versions, or, since a script execs the executable and argv0 names it, an unedited
+ * home's runtime/local-agent-workbench/versions, or, since a script execs the executable and argv0 names it, an unedited
  * {@link posixLauncherScript} that runs it.
  */
 export const findPosixLauncher = Effect.fn("cloud.pinned_runtime.find_posix_launcher")(
@@ -864,7 +864,7 @@ const selectUnusedRuntimes = Effect.fn("cloud.pinned_runtime.select_unused")(fun
 
   const keep = new Set(input.keep);
   const stateText = yield* fs
-    .readFileString(path.join(input.baseDir, PINNED_RUNTIME_DIR, SERVICE_STATE_FILE))
+    .readFileString(path.join(input.baseDir, "runtime", SERVICE_STATE_FILE))
     .pipe(
       Effect.asSome,
       Effect.catch((error) =>

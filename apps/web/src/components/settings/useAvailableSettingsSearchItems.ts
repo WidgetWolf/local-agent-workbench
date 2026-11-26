@@ -49,7 +49,7 @@ export function useAvailableSettingsSearchItems() {
     environments.some(
       (environment) =>
         environment.connection.phase === "connected" &&
-        environment.serverConfig?.environment.capabilities.agentFeedback === true,
+        environment.serverConfig?.environment.capabilities.localAgentFeedback === true,
     ) === true;
   const hasTextGeneratorsEnvironment =
     environments.some(

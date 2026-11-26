@@ -81,7 +81,7 @@ const expectOneLine = (args: ReadonlyArray<string>, baseDir: string, stderr: str
     );
   });
 
-it.effect("points to Labs only when the server hides the feedback tool", () =>
+it.effect("requires the local-save tool and reports server connection failures", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -98,7 +98,14 @@ it.effect("points to Labs only when the server hides the feedback tool", () =>
       readonly call?: McpBridge.McpToolSession["call"];
       readonly stderr: string;
     }> = [
-      { args: submit, call: (tool) => Effect.fail(hidden(tool)), stderr: FEEDBACK_OFF_MESSAGE },
+      {
+        args: submit,
+        call: (tool) => {
+          expect(tool).toBe("t3_save_feedback");
+          return Effect.fail(hidden(tool));
+        },
+        stderr: "This server does not offer local feedback.",
+      },
       // The list reads this machine's database, never the agent tools.
       { args: ["list"], stderr: FEEDBACK_OFF_MESSAGE },
       {

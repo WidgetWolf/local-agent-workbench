@@ -30,17 +30,26 @@ export class CliInstallError extends Schema.TaggedError<CliInstallError>()("CliI
   }
 }
 
-/** `<T3 home>/runtime/versions/<version>/t3`: the layout the install scripts and npm launcher share. */
+/** `<T3 home>/runtime/local-agent-workbench/versions/<version>/t3`: the layout the install scripts and npm launcher share. */
 const standaloneRuntime = Effect.gen(function* () {
   const path = yield* Path.Path;
   if (!(yield* HostProcess.IsExecutable)) return Option.none();
   const executable = yield* HostProcess.ExecutablePath;
   const versionsDir = path.dirname(path.dirname(executable));
   const runtimeDir = path.dirname(versionsDir);
-  if (path.basename(versionsDir) !== "versions" || path.basename(runtimeDir) !== "runtime") {
+  if (
+    path.basename(versionsDir) !== "versions" ||
+    path.basename(runtimeDir) !== "local-agent-workbench" ||
+    path.basename(path.dirname(runtimeDir)) !== "runtime"
+  ) {
     return Option.none();
   }
-  return Option.some({ executable, versionsDir, runtimeDir });
+  return Option.some({
+    executable,
+    versionsDir,
+    runtimeDir,
+    baseDir: path.dirname(path.dirname(runtimeDir)),
+  });
 });
 
 /** Installs this runtime as the `t3` command the way the install scripts do, replacing only our own launcher. */
@@ -54,13 +63,13 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
   const windows = platform === "win32";
   if (Option.isNone(runtime)) {
     const script = windows
-      ? "irm https://t3.codes/install.ps1 | iex"
-      : "curl -fsSL https://t3.codes/install.sh | sh";
+      ? "irm https://raw.githubusercontent.com/WidgetWolf/local-agent-workbench/main/scripts/install.ps1 | iex"
+      : "curl -fsSL https://raw.githubusercontent.com/WidgetWolf/local-agent-workbench/main/scripts/install.sh | sh";
     return yield* new CliInstallError({
       reason: `Only the standalone t3 can install itself. Use \`${script}\`, or Settings in the desktop app.`,
     });
   }
-  const { executable, versionsDir, runtimeDir } = runtime.value;
+  const { executable, versionsDir, runtimeDir, baseDir } = runtime.value;
   // cmd.exe expands `%` and reads the shim in the OEM code page, so such a path would not run.
   if (windows && /[%\u0080-\uffff]/.test(executable)) {
     return yield* new CliInstallError({
@@ -104,7 +113,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
       (isVersionExecutable(path, versionsDir, current.value) ||
         isVersionExecutable(path, realVersionsDir, current.value) ||
         // This home's desktop launcher, which install.sh also replaces.
-        current.value === path.join(path.dirname(runtimeDir), "bin", name))
+        current.value === path.join(baseDir, "bin", name))
     )
   ) {
     return yield* new CliInstallError({
@@ -132,7 +141,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
     name,
   );
   yield* recordPinnedRuntimeLauncher({
-    baseDir: path.dirname(runtimeDir),
+    baseDir,
     launcher: recorded,
   }).pipe(
     Effect.catch(() =>
@@ -321,7 +330,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
   if (detectCliRunner(yield* resolveEntryPath) === null) return true;
   const runtime = yield* standaloneRuntime;
   if (Option.isNone(runtime)) return true;
-  const { runtimeDir } = runtime.value;
+  const { runtimeDir, baseDir } = runtime.value;
 
   // Any t3 already installed means no prompt: ours (even when off PATH) or another on PATH.
   // Runners put their own cache's node_modules/.bin on PATH, so skip those.
@@ -332,7 +341,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
     .pipe(Effect.orElseSucceed(() => ""));
   const candidates = [
     ...launchers.split(/\r?\n/).filter((launcher) => path.isAbsolute(launcher)),
-    path.join(path.dirname(runtimeDir), "bin", windows ? "t3.cmd" : "t3"),
+    path.join(baseDir, "bin", windows ? "t3.cmd" : "t3"),
     ...(environment.PATH ?? environment.Path ?? "")
       .split(windows ? ";" : ":")
       .filter(

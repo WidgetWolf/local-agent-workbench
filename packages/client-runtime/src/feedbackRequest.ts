@@ -11,13 +11,20 @@ export type FeedbackRequestDisplay =
   | { readonly kind: "pending" }
   /** Inherited by a fork: only the thread that asked can answer it. */
   | { readonly kind: "pending-elsewhere"; readonly label: string }
-  | { readonly kind: "answered"; readonly outcome: "sent" | "not-sent"; readonly label: string };
+  | {
+      readonly kind: "answered";
+      readonly outcome: "sent" | "saved" | "not-sent";
+      readonly label: string;
+    };
 
 export function feedbackRequestDisplay(
-  item: Pick<FeedbackRequestItem, "feedbackStatus">,
+  item: Pick<FeedbackRequestItem, "feedbackStatus" | "savedLocally">,
   visibility: "local" | "inherited" | "synthetic",
   resolve: MFunctionType = mFallback,
 ): FeedbackRequestDisplay {
+  if (item.savedLocally === true) {
+    return { kind: "answered", outcome: "saved", label: resolve(msg("Saved on server")) };
+  }
   switch (item.feedbackStatus) {
     case "pending":
       return visibility === "local"
@@ -36,7 +43,7 @@ export function feedbackRequestDisplay(
   }
 }
 
-/** Exactly what Send sends: the outline, or with the conversation included, its text too. */
+/** The local report includes conversation text only when selected. */
 export function feedbackCardPreview(
   item: Pick<FeedbackRequestItem, "preview" | "conversationTrace">,
   includeConversation: boolean,

@@ -30,7 +30,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collaps
 import { Switch } from "../ui/switch";
 import { WorkLogRow } from "./WorkLog";
 
-const TITLE = msg("Feedback for the T3 team");
+const TITLE = msg("Agent feedback");
 
 export function FeedbackRequestCard(props: {
   readonly environmentId: EnvironmentId;
@@ -44,7 +44,7 @@ export function FeedbackRequestCard(props: {
     const Icon =
       display.kind === "pending-elsewhere"
         ? LockIcon
-        : display.outcome === "sent"
+        : display.outcome === "sent" || display.outcome === "saved"
           ? CheckIcon
           : MinusIcon;
     return (
@@ -91,8 +91,8 @@ function PendingFeedbackRequest(props: {
   // Two clicks can land before a render.
   const inFlight = useRef(false);
 
-  const send = async (reply: "send" | "decline") => {
-    if (inFlight.current) return;
+  const respond = async (reply: "save" | "decline") => {
+    if (inFlight.current || (reply === "save" && props.item.localOnly !== true)) return;
     inFlight.current = true;
     setSubmitting(true);
     setError(null);
@@ -126,13 +126,21 @@ function PendingFeedbackRequest(props: {
       <div className="flex min-w-0 flex-col gap-1">
         <h3 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
           <MessageSquareIcon className="size-3.5 shrink-0 text-icon-muted" aria-hidden />
-          <T>Send this report to the T3 team?</T>
+          {props.item.localOnly === true ? (
+            <T>Save this report on the server?</T>
+          ) : (
+            <T>Agent feedback</T>
+          )}
         </h3>
         <p className="text-xs text-muted-foreground">
-          <T>This is everything that leaves your machine. Nothing is sent unless you press Send.</T>
+          {props.item.localOnly === true ? (
+            <T>Review the details to keep with this report.</T>
+          ) : (
+            <T>This server requested an external submission. You can dismiss the request.</T>
+          )}
         </p>
       </div>
-      {props.item.conversationTrace !== undefined ? (
+      {props.item.localOnly === true && props.item.conversationTrace !== undefined ? (
         <label className="flex min-w-0 items-center justify-between gap-3">
           <span className="flex min-w-0 flex-col">
             <span className="text-sm text-foreground">
@@ -157,7 +165,7 @@ function PendingFeedbackRequest(props: {
         </p>
       ) : !canAnswer ? (
         <p className="text-xs text-muted-foreground">
-          <T>Only someone who can run agents on this machine can send or decline it.</T>
+          <T>Only someone who can run agents on this machine can answer this request.</T>
         </p>
       ) : null}
       <div className="flex items-center justify-end gap-2">
@@ -166,13 +174,15 @@ function PendingFeedbackRequest(props: {
           size="sm"
           variant="ghost-muted"
           disabled={disabled}
-          onClick={() => void send("decline")}
+          onClick={() => void respond("decline")}
         >
-          <T>Don't send</T>
+          <T>Dismiss</T>
         </Button>
-        <Button type="button" size="sm" disabled={disabled} onClick={() => void send("send")}>
-          <T>Send</T>
-        </Button>
+        {props.item.localOnly === true ? (
+          <Button type="button" size="sm" disabled={disabled} onClick={() => void respond("save")}>
+            <T>Save</T>
+          </Button>
+        ) : null}
       </div>
     </section>
   );

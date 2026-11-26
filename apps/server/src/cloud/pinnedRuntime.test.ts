@@ -156,12 +156,18 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       }).pipe(Effect.forkScoped);
       yield* Deferred.await(firstChunk);
       // Nothing is staged mid-download, so an age-based prune elsewhere cannot remove it.
-      assert.deepEqual(yield* fs.readDirectory(path.join(baseDir, "runtime", "versions")), []);
+      assert.deepEqual(
+        yield* fs.readDirectory(path.join(baseDir, "runtime/local-agent-workbench", "versions")),
+        [],
+      );
       yield* Fiber.interrupt(install);
       assert.deepEqual(progress.at(-1), { stage: "download", received: 4, total: undefined });
       assert.isTrue(progress.every((event) => event.stage === "download"));
       assert.isTrue(cancelled);
-      assert.deepEqual(yield* fs.readDirectory(path.join(baseDir, "runtime", "versions")), []);
+      assert.deepEqual(
+        yield* fs.readDirectory(path.join(baseDir, "runtime/local-agent-workbench", "versions")),
+        [],
+      );
     }),
   );
 
@@ -436,7 +442,10 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       assert.instanceOf(error, PinnedRuntimeInstallError);
       assert.equal(error.step, "verifying the t3 release archive checksum");
       assert.deepEqual(commands, []);
-      assert.deepEqual(yield* fs.readDirectory(path.join(baseDir, "runtime", "versions")), []);
+      assert.deepEqual(
+        yield* fs.readDirectory(path.join(baseDir, "runtime/local-agent-workbench", "versions")),
+        [],
+      );
     }),
   );
 
@@ -631,7 +640,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-pinned-prune-" });
-    const versionsDir = path.join(baseDir, "runtime", "versions");
+    const versionsDir = path.join(baseDir, "runtime/local-agent-workbench", "versions");
     const now = Duration.toMillis(Duration.days(1));
     yield* TestClock.setTime(now);
     const install = Effect.fn(function* (
@@ -683,7 +692,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       yield* fs.symlink(path.join(baseDir, "alias-t3"), path.join(binDir, "t3"));
       yield* fs.symlink(path.join(versionsDir, "1.2.5", "t3"), path.join(customBinDir, "t3"));
       yield* fs.writeFileString(
-        path.join(baseDir, "runtime", "launchers"),
+        path.join(baseDir, "runtime/local-agent-workbench", "launchers"),
         `${path.join(customBinDir, "t3")}\n`,
       );
       yield* fs.writeFileString(
@@ -714,7 +723,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       assert.deepEqual(removed.toSorted(), ["0.8.0", "1.0.0", "1.1.0", "2.1.0"]);
       // The launcher found on PATH is remembered for a service that cannot see it.
       assert.equal(
-        yield* fs.readFileString(path.join(baseDir, "runtime", "launchers")),
+        yield* fs.readFileString(path.join(baseDir, "runtime/local-agent-workbench", "launchers")),
         `${path.join(customBinDir, "t3")}\n\n${path.join(binDir, "t3")}\n`,
       );
       assert.deepEqual((yield* fs.readDirectory(versionsDir)).toSorted(), [
@@ -799,7 +808,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       const ownDir = path.join(versionsDir, "1.0.0");
       if (recorded) {
         yield* fs.writeFileString(
-          path.join(baseDir, "runtime", "launchers"),
+          path.join(baseDir, "runtime/local-agent-workbench", "launchers"),
           `${path.join(ownDir, "t3")}\n`,
         );
       }
@@ -844,7 +853,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
         yield* fs.makeDirectory(binDir);
         yield* fs.symlink(path.join(versionsDir, "1.0.0", "t3"), path.join(binDir, "t3"));
         yield* fs.writeFileString(
-          path.join(baseDir, "runtime", "launchers"),
+          path.join(baseDir, "runtime/local-agent-workbench", "launchers"),
           `${path.join(binDir, "t3")}\n`,
         );
       } else {
@@ -878,7 +887,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       const binDir = path.join(baseDir, "custom-bin");
       yield* fs.makeDirectory(binDir);
       yield* fs.symlink(path.join(versionsDir, "1.0.0", "t3"), path.join(binDir, "t3"));
-      const launchersFile = path.join(baseDir, "runtime", "launchers");
+      const launchersFile = path.join(baseDir, "runtime/local-agent-workbench", "launchers");
       yield* fs.writeFileString(launchersFile, recorded);
       const prune = (environment: Record<string, string>) =>
         prunePinnedRuntimes({ baseDir, keep: [] }).pipe(
@@ -921,7 +930,10 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
         shim,
         `@echo off\r\n"${path.join(versionsDir, "1.0.0", "t3.exe").toUpperCase()}" %*`,
       );
-      yield* fs.writeFileString(path.join(baseDir, "runtime", "launchers"), `${shim}\n`);
+      yield* fs.writeFileString(
+        path.join(baseDir, "runtime/local-agent-workbench", "launchers"),
+        `${shim}\n`,
+      );
 
       const removed = yield* prunePinnedRuntimes({ baseDir, keep: ["2.0.0"] }).pipe(
         Effect.provideService(
@@ -1027,7 +1039,7 @@ it.layer(NodeServices.layer)("launcher lookup on PATH", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-launcher-path-" });
-      const versionsDir = path.join(root, ".t3", "runtime", "versions");
+      const versionsDir = path.join(root, ".t3", "runtime/local-agent-workbench", "versions");
       const executable = path.join(versionsDir, "1.0.0", "t3");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });

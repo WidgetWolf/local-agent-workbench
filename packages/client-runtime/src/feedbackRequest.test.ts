@@ -10,6 +10,13 @@ import {
 
 describe("feedbackRequestDisplay", () => {
   it("lets only the thread that asked answer, and names how each card ended", () => {
+    expect(
+      feedbackRequestDisplay({ feedbackStatus: "cancelled", savedLocally: true }, "local"),
+    ).toEqual({
+      kind: "answered",
+      outcome: "saved",
+      label: "Saved on server",
+    });
     expect(feedbackRequestDisplay({ feedbackStatus: "pending" }, "local")).toEqual({
       kind: "pending",
     });

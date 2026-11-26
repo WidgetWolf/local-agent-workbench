@@ -73,10 +73,10 @@
   "2f6e4f7cd364da73": "Förväntat",
   "9d11c93d4035de3e": "Vad som hände",
   "c87d0595693704f9": "Gjorde i stället",
-  "ed5c85bb4aecb472": "{count, plural, one {{speaker} · {count} tecken} other {{speaker} · {count} tecken}}",
+  "ed5c85bb4aecb472": "{count, plural, one {{speaker} · {count} character} other {{speaker} · {count} characters}}",
   "f5114fb9c40fd929": "Du",
   "cd03eb1b84271c02": "Agent",
-  "bfe1a60f3f9c60fb": "Omgång {turn} · {what}",
+  "bfe1a60f3f9c60fb": "Turn {turn} · {what}",
   "dfdaa6255a416140": "Översikt över {turns, plural, one {{turns} senaste omgång} other {{turns} senaste omgångar}}, {textTurns, plural, =0 {ingen meddelandetext} one {meddelandetext från den senaste omgången} other {meddelandetext från de senaste {textTurns} omgångarna}}{truncated, select, yes {, förkortad för att få plats} other {}}",
   "afac52a5cc2dc801": "Det gick inte att skicka ditt svar. Försök igen.",
   "79d776428f4d0650": "Filen kunde inte läsas in. Återanslut och försök igen.",
@@ -3116,7 +3116,6 @@
   "c646366e142ba05f": "Skrivbordsappens WSL-status är inte tillgänglig.",
   "228dcd284ea651b3": "Det gick inte att läsa in WSL-statusen.",
   "b08d105dd2553f8d": "Projektet visades inte i skrivbordsappen.",
-  "7a4b3f3b83e121d7": "{organization} har stängt av anonym användningsdata.",
   "d85822b18e9475df": "Hanteras av {organization}.",
   "a6dd531d58080010": "Anslut till den här servern för att söka efter versioner.",
   "314cdccee9c14774": "Den här servern stöder inte registeruppslag. Uppdatera den innan du byter spår.",
@@ -3649,13 +3648,8 @@
   "c53bc5a4b0314342": "Nästa media",
   "2950b1424a3cddf5": "Återanslut till den här miljön och öppna mediet igen.",
   "ef638bf1479a5461": "Miljön returnerade en ogiltig media-URL.",
-  "3ccfbf7e86868c35": "Återkoppling till T3-teamet",
-  "4e0710d19dfc2e7e": "Skicka den här rapporten till T3-teamet?",
-  "87d0ae0723ba75d1": "Det här är allt som lämnar din dator. Inget skickas förrän du trycker på Skicka.",
   "bf19826f81484328": "Ta med konversationen",
   "260c6b45f52d2f27": "Lägger till texten i dina meddelanden och agentens svar under {textTurns, plural, one {den senaste omgången} other {de senaste {textTurns} omgångarna}}.",
-  "ddb7e6f8ce99e657": "Bara den som kan köra agenter på den här datorn kan skicka eller avböja rapporten.",
-  "03c1eb603c112f47": "Skicka inte",
   "653405e4ed498d9f": "Skicka",
   "262955d6eb632f9b": "Urklipps-API:t är inte tillgängligt vid kopiering av gästlänken.",
   "f1a4f2b04cdbb4ef": "Kunde inte kopiera gästlänken till urklipp.",
@@ -6258,26 +6252,6 @@
   ],
   "216ab7514aea1d61": "Starta utan agent",
   "501ce2d99da8bfd1": "Konfigurera en agent för att starta.",
-  "71f3822326109c8e": [
-    "T3 Code samlar in anonym användningsdata för att förbättra appen. Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    " för att välja bort det."
-  ],
-  "b33f35083757b42c": [
-    "Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Aktivera",
   "4ed27bf946e504db": "Konfigurera",
   "7a26eaacff0607f7": [
@@ -8928,9 +8902,6 @@
   "90a258fff61fd77e": "Av",
   "4060244a7079a0d2": "När jag ber om det",
   "e88c9d8769544731": "Automatisk",
-  "f29d1dade4dde8aa": "Agenter skickar ingen återkoppling till T3-teamet.",
-  "93c4c53562d30a98": "När du ber om det visar agenter en kort rapport om T3 Code och skickar den till T3-teamet om du godkänner den.",
-  "cd9ee803e8727017": "Agenter rapporterar även problem med T3 Code som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
   "45fa271ea0e1ac8e": "Beta",
   "3a678332fc7142f7": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",
   "e4e91d155cb6a9b4": "Enkelt sidofält (gruppera per projekt)",
@@ -8944,7 +8915,7 @@
   "13e86eb5d8287a71": "Visa ett förutsagt nästa meddelande i det tomma inmatningsfältet efter en omgång med Claude eller Codex. Tab använder det. Varje förslag är en extra cachad begäran i ditt abonnemang. Kräver Codex 0.165+. Claude-trådar uppdateras vid omstart.",
   "d4b2a2ec812aafb0": "Föreslå nästa prompt",
   "298c7150a7621c80": "Simlock-enhetsvärdar",
-  "67937aa49179285e": "På en Mac klonas nya worktrees från en utcheckning som cachas i T3-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
+  "67937aa49179285e": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "f9904f78d3003f58": "Snabb utcheckning av worktree",
   "9c2f647882522302": "De valda datorerna använder olika lägen för återkoppling från agenter.",
   "31bbf7bf8c0a5279": "Återkoppling från agenter",
@@ -10275,8 +10246,6 @@
   "c424bee294b9f778": "Miljön hanteras av {organization}. Vissa inställningar och funktioner följer dess policy.",
   "82d9538af590f58c": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "6a48fd0a37e725a1": "Juridiskt",
-  "d6d3ea46ac979e1c": "Hur vi hanterar dina data, inklusive de anonyma användningsdata som T3 Code samlar in.",
-  "e741b1ab9396053a": "Hur vi hanterar dina data. {telemetryOff}",
   "0bffbbf4d7f780c0": "Meddelanden för beroenden, resurser och valfria verktyg som T3 Code använder.",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stable",
@@ -11966,7 +11935,6 @@
   "901a823214edc8c4": "telemetri analys användningsdata spårning juridiskt avböj",
   "82136480255a5106": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
   "659d081051faf7ff": "loggar spår processer resurshistorik fel spans cpu minne",
-  "5eaeacfa9f82051a": "rapport bugg problem t3 team skicka återkoppling agenter verktyg automatiskt när jag ber om det",
   "f537f91e1ee41d47": "kortkommandon snabbtangenter kommandon tangentbindningar json",
   "1ba01e7ceed64b95": "fönster fånga skärmbild",
   "279b1cceb779ff38": "Ta med apptext",
@@ -13022,5 +12990,15 @@
       "v": "v"
     },
     " till i Länkade objekt"
-  ]
+  ],
+  "0a74dfa1b7298fbf": "Sparad på servern",
+  "3f3d03c0d6b2c532": "Spara rapporten på servern?",
+  "1a7c36d240cb17ae": "Återkoppling från agenter",
+  "9572b5317b251ec6": "Granska uppgifterna som ska sparas med rapporten.",
+  "ef6e685c8981c607": "Servern begärde att uppgifterna skulle skickas externt. Du kan avvisa begäran.",
+  "a1d4540820082654": "Endast den som får köra agenter på den här datorn kan besvara begäran.",
+  "225efc6a04a009f2": "Återkoppling från agenter är avstängd.",
+  "5d75a6bf02e26dcc": "När du ber om det tar agenterna fram en rapport som du kan granska och spara på den här servern.",
+  "88f44f969c6c779f": "Agenterna kan också automatiskt spara rapporter om verktygsfel på den här servern.",
+  "a6b6dedebb9dc42e": "rapport bugg problem spara återkoppling agenter verktyg automatiskt på begäran"
 }

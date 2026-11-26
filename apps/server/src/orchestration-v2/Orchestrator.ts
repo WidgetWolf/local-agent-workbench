@@ -11336,19 +11336,21 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ordinal: existing?.ordinal ?? (yield* nextTurnItemOrdinal(projection)),
           status: pending
             ? "waiting"
-            : command.feedbackStatus === "sent"
+            : command.feedbackStatus === "sent" || command.savedLocally === true
               ? "completed"
               : "cancelled",
-          title: "Feedback for the T3 team",
+          title: command.localOnly ? "Local feedback" : "Feedback for the T3 team",
           startedAt: existing?.startedAt ?? now,
           completedAt: pending ? null : now,
           updatedAt: now,
           type: "feedback_request",
           preview: command.preview,
-          // An answered card keeps only what was sent, so its answer drops the unsent text.
+          // A settled card keeps only the trace selected by the user.
           ...(command.conversationTrace === undefined
             ? {}
             : { conversationTrace: command.conversationTrace }),
+          ...(command.localOnly ? { localOnly: true as const } : {}),
+          ...(command.savedLocally ? { savedLocally: true as const } : {}),
           feedbackStatus: command.feedbackStatus,
         },
       });

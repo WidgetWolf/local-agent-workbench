@@ -8,7 +8,7 @@ import {
 } from "./deploymentConfig.ts";
 
 describe("relay Worker observability", () => {
-  it("records request URLs only through the relay's own redacting spans", () => {
+  it("disables invocation logs that include raw request URLs", () => {
     expect(RELAY_WORKER_OBSERVABILITY.logs).toEqual({
       enabled: true,
       invocationLogs: false,

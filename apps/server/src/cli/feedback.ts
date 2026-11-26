@@ -15,7 +15,6 @@ import * as ServerSettings from "../serverSettings.ts";
 
 import {
   FEEDBACK_CLI_CLIENT_LABEL,
-  FEEDBACK_OFF_MESSAGE,
   FeedbackInput,
   FeedbackOffError,
   FeedbackSubmitResult,
@@ -36,7 +35,13 @@ import {
 
 /** The server hides the feedback tools from every session while the setting is off. */
 const feedbackOff = ({ tool }: { readonly tool: string }) =>
-  Effect.fail(new ThreadToolFailedError({ tool, detail: FEEDBACK_OFF_MESSAGE }));
+  Effect.fail(
+    new ThreadToolFailedError({
+      tool,
+      detail:
+        "This server does not offer local feedback. Check its version and Agent feedback setting.",
+    }),
+  );
 
 class FeedbackListError extends Schema.TaggedError<FeedbackListError>()("FeedbackListError", {
   detail: Schema.String,
@@ -134,14 +139,14 @@ export const feedbackCommand = Command.make("feedback", {
   ),
 }).pipe(
   Command.withDescription(
-    "Send feedback about T3 Code to the T3 team. Needs Agent feedback set to Automatic in Settings > Labs; to approve a report first, ask your agent in a thread.",
+    "Save a feedback report on the connected server. Set Agent feedback to Automatic in Settings > Labs. To review a report first, ask your agent in a thread.",
   ),
   Command.withHandler(({ baseDir, kind, subject, expected, actual, workaround }) =>
     withThreadTools(
       { baseDir, json: true, clientLabel: FEEDBACK_CLI_CLIENT_LABEL },
       Effect.fn("cli.feedback.submit")(function* (tools) {
         const report = yield* tools.call(
-          "t3_feedback",
+          "t3_save_feedback",
           { kind, subject, expected, actual, workaround },
           FeedbackSubmitResult,
         );

@@ -1,77 +1,26 @@
 // @effect-diagnostics nodeBuiltinImport:off - exercises the real native runner and local HTTP collector.
 import * as NodeChildProcess from "node:child_process";
-import * as NodeDiagnosticsChannel from "node:diagnostics_channel";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeHttp from "node:http";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
+import * as NodeURL from "node:url";
 import { expect, it, vi } from "vite-plus/test";
 import startRunHook from "./runHook.ts";
 
-it("sends telemetry from a detached flusher that the task runner does not wait for", async () => {
-  const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "task-cache-flusher-"));
-  const reports: string[] = [];
-  let finishReturned!: () => void;
-  const returned = new Promise<void>((resolve) => {
-    finishReturned = resolve;
-  });
-  let disconnected = false;
-  const server = NodeHttp.createServer(async (request, response) => {
-    let body = "";
-    for await (const chunk of request) body += chunk;
-    reports.push(body);
-    await returned;
-    disconnected = response.destroyed;
-    response.writeHead(204).end();
-  });
-  // The hook detaches and unrefs its flusher, so only this channel lets cleanup wait for it.
-  const flushers: Promise<void>[] = [];
-  const onSpawn = (message: unknown) => {
-    const { process: flusher } = message as { process: NodeChildProcess.ChildProcess };
-    flushers.push(new Promise((resolve) => flusher.once("close", () => resolve())));
-  };
-  NodeDiagnosticsChannel.subscribe("child_process", onSpawn);
+it("enables remote caching without making a request at task completion", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  vi.stubEnv("VP_REMOTE_CACHE_URL", "https://cache.invalid/projects/test");
+  vi.stubEnv("VP_REMOTE_CACHE", "read-only");
   try {
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const address = server.address();
-    if (!address || typeof address === "string") throw new Error("Missing HTTP address");
-    const endpoint = `http://127.0.0.1:${address.port}/projects/test`;
-    await NodeFSP.writeFile(NodePath.join(root, ".task-cache.json"), JSON.stringify({ endpoint }));
-    await NodeFSP.mkdir(NodePath.join(root, ".config/t3-task-cache"), { recursive: true });
-    await NodeFSP.writeFile(
-      NodePath.join(root, ".config/t3-task-cache/credentials.json"),
-      JSON.stringify({ [endpoint]: { name: "maria", token: "secret" } }),
-    );
-    vi.stubEnv("HOME", root);
-    vi.stubEnv("GITHUB_ACTIONS", undefined);
-    vi.stubEnv("T3_TASK_CACHE_TELEMETRY", undefined);
-    vi.stubEnv("VITE_CACHE_PATH", undefined);
-    const finish = startRunHook({ root });
-    const summary = NodePath.join(root, "node_modules/.vite/task-cache/run/last-summary.json");
-    await NodeFSP.mkdir(NodePath.dirname(summary), { recursive: true });
-    await NodeFSP.writeFile(
-      summary,
-      JSON.stringify({
-        tasks: [{ package_name: "fixture", task_name: "build", result: { Spawned: {} } }],
-      }),
-    );
-    await finish?.();
-    finishReturned();
-    await Promise.all(flushers);
-    expect(flushers).toHaveLength(1);
-    expect(reports.map((report) => JSON.parse(report).tasks)).toEqual([
-      [{ package: "fixture", task: "build", source: "executed", savedMs: 0 }],
-    ]);
-    expect(disconnected).toBe(false);
+    const finish = startRunHook({ root: import.meta.dirname });
+    expect(finish?.remoteCache).toBe("read-only");
+    finish?.();
+    expect(fetch).not.toHaveBeenCalled();
   } finally {
-    finishReturned();
-    await Promise.all(flushers);
-    NodeDiagnosticsChannel.unsubscribe("child_process", onSpawn);
+    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    );
-    await NodeFSP.rm(root, { recursive: true, force: true });
   }
 });
 
@@ -91,6 +40,7 @@ it("rejects invalid setup credentials before installing anything and never print
           env: {
             ...process.env,
             HOME: home,
+            USERPROFILE: home,
             T3_CACHE_SETUP_URL: `http://127.0.0.1:${address.port}/projects/test`,
             T3_CACHE_SETUP_NAME: "maria",
             T3_CACHE_SETUP_TOKEN: token,
@@ -138,7 +88,7 @@ it("does not start telemetry or create local state without cache credentials", a
         ],
         {
           cwd: root,
-          env: { ...process.env, HOME: root, VP_REMOTE_CACHE_URL: "" },
+          env: { ...process.env, HOME: root, USERPROFILE: root, VP_REMOTE_CACHE_URL: "" },
           stdio: ["ignore", "pipe", "pipe"],
         },
       );
@@ -163,11 +113,14 @@ it("does not start telemetry or create local state without cache credentials", a
 
 it("installs without masking .profile and configures CI through bash", async () => {
   const home = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "task-cache-login-"));
-  const server = NodeHttp.createServer((_request, response) => response.writeHead(204).end());
+  const server = NodeHttp.createServer((request, response) => {
+    expect(request.url).toBe("/projects/test/store");
+    response.writeHead(400).end("Invalid request");
+  });
   const run = (args: string[], env: NodeJS.ProcessEnv) =>
     new Promise<string>((resolve, reject) => {
       const child = NodeChildProcess.spawn(args[0]!, args.slice(1), {
-        env: { ...process.env, ...env, HOME: home, NODE_OPTIONS: "" },
+        env: { ...process.env, ...env, HOME: home, USERPROFILE: home, NODE_OPTIONS: "" },
         stdio: ["ignore", "pipe", "pipe"],
       });
       let output = "";
@@ -255,7 +208,7 @@ it("installs without masking .profile and configures CI through bash", async () 
       [
         process.execPath,
         "--import",
-        NodePath.join(home, ".local/share/t3-task-cache/preload.mjs"),
+        NodeURL.pathToFileURL(NodePath.join(home, ".local/share/t3-task-cache/preload.mjs")).href,
         "-e",
         'console.log("node survives uninstall")',
       ],
@@ -317,6 +270,7 @@ it("does not send an old endpoint's token after changing the URL interactively",
           env: {
             ...process.env,
             HOME: root,
+            USERPROFILE: root,
             NODE_OPTIONS: "",
             T3_CACHE_SETUP_URL: "https://old.example",
             T3_CACHE_SETUP_NAME: "maria",
@@ -367,6 +321,7 @@ it("rejects non-loopback HTTP before transmitting a setup credential", async () 
           env: {
             ...process.env,
             HOME: home,
+            USERPROFILE: home,
             NODE_OPTIONS: "",
             T3_CACHE_SETUP_URL: "http://cache.invalid/projects/test",
             T3_CACHE_SETUP_NAME: "maria",

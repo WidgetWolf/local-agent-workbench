@@ -1897,15 +1897,16 @@ const OrchestrationV2LinkRequestFields = {
 } as const;
 
 /**
- * A report the user asked the agent to send to the T3 team, shown for approval. Send stores and
- * sends exactly `preview`, with `conversationTrace` as its trace if the user included the
- * conversation. Once answered, the card keeps only what was sent.
+ * Approval card for a feedback report. Fork clients offer local saving only when the server
+ * marked the card localOnly. Older clients see a locally saved report as unsent.
  */
 const OrchestrationV2FeedbackRequestFields = {
   type: Schema.Literal("feedback_request"),
   preview: AgentFeedbackPreview,
   /** The preview's trace with message text, sent instead if the user includes the conversation. */
   conversationTrace: Schema.optionalKey(AgentFeedbackTrace),
+  localOnly: Schema.optionalKey(Schema.Literal(true)),
+  savedLocally: Schema.optionalKey(Schema.Literal(true)),
   feedbackStatus: AgentFeedbackRequestStatus,
 } as const;
 
@@ -4062,6 +4063,8 @@ const OrchestrationV2InternalCommand = Schema.Union([
     turnItemId: TurnItemId,
     preview: AgentFeedbackPreview,
     conversationTrace: Schema.optionalKey(AgentFeedbackTrace),
+    localOnly: Schema.optionalKey(Schema.Literal(true)),
+    savedLocally: Schema.optionalKey(Schema.Literal(true)),
     feedbackStatus: AgentFeedbackRequestStatus,
   }),
   /**

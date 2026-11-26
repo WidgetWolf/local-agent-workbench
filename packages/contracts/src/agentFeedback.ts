@@ -31,7 +31,7 @@ export const AgentFeedbackTrace = Schema.Struct({
 });
 export type AgentFeedbackTrace = typeof AgentFeedbackTrace.Type;
 
-/** Exactly what a requested report sends once the user approves it, already scrubbed. */
+/** Contents of a requested report once the user approves it, already scrubbed. */
 export const AgentFeedbackPreview = Schema.Struct({
   kind: AgentFeedbackKind,
   subject: Schema.String,
@@ -53,7 +53,7 @@ export type AgentFeedbackRequestStatus = typeof AgentFeedbackRequestStatus.Type;
 export const AgentFeedbackAnswerInput = Schema.Struct({
   threadId: ThreadId,
   turnItemId: TurnItemId,
-  answer: Schema.Literals(["send", "decline"]),
+  answer: Schema.Literals(["save", "send", "decline"]),
   /** Send the card's conversation trace instead of its outline. */
   includeConversation: Schema.optionalKey(Schema.Boolean),
 });

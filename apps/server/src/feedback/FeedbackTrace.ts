@@ -6,7 +6,7 @@ import { scrubFeedbackText } from "./scrubFeedback.ts";
 
 const MAX_ENTRIES = 80;
 const MAX_TEXT_CHARS = 1_000;
-// Keeps one `agent.feedback` event small next to the 20 a telemetry batch holds.
+// Bound the size of a saved report and its approval card.
 const FEEDBACK_TRACE_MAX_BYTES = 16_000;
 
 export const FEEDBACK_TRACE_ITEM_TYPES = [
@@ -83,12 +83,12 @@ export const buildFeedbackTrace = (input: {
   const runs = started.slice(-window);
   const firstTextTurn = input.withText ? runs.length - input.turns + 1 : Infinity;
   const turnOf = new Map(runs.map((run, index) => [run.id, { turn: index + 1, run }] as const));
-  // The `t3_feedback` call making this report is still running; listed, it reads as a hung call.
+  // The `t3_save_feedback` call making this report is still running; listed, it reads as a hung call.
   const submitting = (item: OrchestrationV2TurnItem) =>
     item.runId === input.submittingRunId &&
     item.type === "dynamic_tool" &&
     outcome(item) === "unfinished" &&
-    resolveT3ToolName(item.toolName ?? "", input.t3Tools) === "t3_feedback";
+    resolveT3ToolName(item.toolName ?? "", input.t3Tools) === "t3_save_feedback";
   // Asked for more turns than the window holds, in a thread long enough to have them.
   let truncated = input.turns > window && started.length >= window;
   const entries = input.items
